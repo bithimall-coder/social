@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社會科語音朗讀練習卷</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --highlight-bg: #fef08a;
+            --highlight-border: #eab308;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.7;
+        }
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+        header h1 {
+            margin: 0 0 6px 0;
+            color: var(--primary);
+            font-size: 1.65rem;
+        }
+        header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+        .toolbar {
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .settings-group {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+        }
+        .settings-group select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            max-width: 220px;
+        }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: bold;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        button:hover { background-color: var(--primary-hover); }
+        button.secondary { background-color: #64748b; }
+        button.secondary:hover { background-color: #475569; }
+        button.danger { background-color: #ef4444; }
+        button.danger:hover { background-color: #dc2626; }
+        button.sm-btn { padding: 6px 12px; font-size: 0.86rem; }
+        .status-badge {
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: #334155;
+            background: #f1f5f9;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+        .status-badge.active {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        .question-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+            transition: all 0.25s ease;
+        }
+        .question-item.speaking {
+            background-color: var(--highlight-bg);
+            border-color: var(--highlight-border);
+            box-shadow: 0 6px 16px rgba(234, 179, 8, 0.25);
+            transform: scale(1.01);
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .question-badge {
+            background: var(--primary);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: bold;
+        }
+        .question-text {
+            font-size: 1.15rem;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🎧 社會科語音朗讀練習卷</h1>
+        <p>點擊「全部連播」或各題右側的「朗讀此題」即可進行語音報讀（共 38 題）</p>
+    </header>
+
+    <div class="toolbar">
+        <div class="btn-group">
+            <button onclick="playAll()">▶️ 全部連播</button>
+            <button class="secondary" onclick="pauseOrResume()">⏸️ 暫停 / 繼續</button>
+            <button class="danger" onclick="stopSpeak()">⏹️ 停止</button>
+        </div>
+
+        <div class="settings-group">
+            <label>語速：<strong id="rateVal">1.0</strong>x
+                <input type="range" id="rateRange" min="0.5" max="1.8" step="0.1" value="1" style="width:90px;vertical-align:middle;" oninput="document.getElementById('rateVal').innerText=parseFloat(this.value).toFixed(1)">
+            </label>
+            <select id="voiceSelect" aria-label="選擇語音"></select>
+            <span id="statusText" class="status-badge">準備就緒</span>
+        </div>
+    </div>
+
+    <div id="quizList"></div>
+</div>
+
+<script>
+    const quizData = [{"raw":"【地理】\n1、某年的內政部統計：「臺灣每八名新生兒就有一名是外籍配偶的子女。」請問：這個新生兒應列入影響臺灣人口成長的何種數值？  \n(A)自然增加    (B)社會增加    (C)國內遷移    (D)國際遷移。"},{"raw":"2、影響人口遷移的因素可以分為「推力」和「拉力」，圖(一)為鄉村與都市之間的推、拉力示意圖，下列敘述何者最符合「甲」的情形？  \n(A)琪琪從高房價的臺北搬到桃園青埔    (B)新北板橋的小玉搬到空氣佳的南投  \n(C)住臺東大武的小花搬到臺北找工作    (D)臺中的小天退休後移居悠閒的宜蘭。"},{"raw":"3、人口紅利是指一個國家在人口轉型過程中，因生育率下降，使得勞動年齡人口（15-64歲）佔總人口比例上升，而撫養負擔（幼年與老年）相對較輕的黃金時期，主要集中在印度、印尼、越南等。臺灣在經濟轉型的過程中，面臨傳統產業勞力嚴重短缺的問題。根據上述內容，此時臺灣多從圖(二)何處引進移工，以彌補勞力的短缺？  \n(A)甲    (B)乙    (C)丙    (D)丁。"},{"raw":"4、根據報導，桃園市政府提出以下文化政策：「打造木藝生態博物館，呈現閩南文化元素；籌設市立美術館及圖書總館，藏書主題多元豐富；打造世界客家音樂中心；建立16族原民文化館，讓各地民眾可到桃園欣賞原住民文化；同時將桃園觀光資源以四國語言編纂，歡迎新住民假日來訪；保存眷村文化，讓馬祖新村成為全國第一座通過容積移轉完整保留的眷村文化基地，並作為文創中心及影視協拍基地。除了硬體建設外，舉辦一系列相關活動，包括閩南文化節、客家文化節、四國節慶活動、原住民聯合豐年祭、眷村文化節等。」由上文可知，該政策最符合下列哪一個精神？  \n(A)發揚傳統民俗文化    (B)保存先民文化智慧    \n(C)增加國人休閒活動    (D)尊重多元文化特色。"},{"raw":"5、中國於1980年代實施一胎化政策，導致新生兒的男生人數較女生人數多。\n請問：此時期的中國「新生兒性別比」為下列何者？  \n(A)性別比 < 100　  (B)性別比 > 100　  \n(C)性別比＝100　   (D)性別比無變化。"},{"raw":"6、為擴大對育兒家庭支持（調高托育補助），政府於113年起提出「0–6歲國家一起養」政策，針對未來的人口問題提出新制育兒政策，請問：上述政策主要是為了因應何種人口結構特色所提出的？  \n(A)      (B)       (C)      (D)  \n7、表(一)為四個國家的出生率與死亡率資料，哪一個國家的自然增加率較高？  \n(A)甲    (B)乙    \n(C)丙    (D)丁  。"},{"raw":"8、臺灣人口政策的口號由「兩個孩子恰恰好，一個不嫌少」轉變為「兩個孩子很幸福，三個孩子更熱鬧」。\n下列何者最能用來說明上述口號轉變的原因？  \n(A)死亡率上降    (B)社會增加率下升    \n(C)出生率上升    (D)自然增加率下降。"},{"raw":"9、影響一地人口密度的因素為面積與人口數，表(二)分別為甲、乙、丙、丁四個地區的面積與人口數的資料。\n請問：根據表(二)資料，下列哪一地區的人口密度最低？  \n(A)甲區    (B)乙區    (C)丙區    (D)丁區。"},{"raw":"10、圖(三)為臺灣人口分布點圖，點點愈多代表人口密度愈高。由圖中資訊判斷，臺灣人口分布不具有何種特色？  \n(A)西部因開發較早，故人口分布較東部密集    \n(B)東部地區的人口分布，主要集中在山地地區\n(C)六都因提供較多工作機會，故人口密度較高  \n(D)西部產業發展養活眾多人口，故人口密度較高。"},{"raw":"11、下列有關扶養比的敘述，何者正確？  \n(A)扶養比愈低，代表老年人口愈多，壯年負擔愈高   (B)扶養比愈低，代表老年人口愈少，壯年負擔愈低  \n(C)扶養比愈低，代表壯年人口愈多，壯年負擔愈低   (D)扶養比愈低，代表壯年人口愈少，壯年負擔愈高。"},{"raw":"12、圖(四)是臺灣1950～2045年的扶養比趨勢統計圖，可看出1960年與2040年的扶養比皆有偏高的現象。請問成因分別為何？  \n(A)1960年：幼年人口比例高、2040年：老年人口比例高   \n(B)1960年：老年人口比例高、2040年：幼年人口比例高\n(C)1960年：幼年人口比例低、2040年：老年人口比例低   \n(D)1960年：老年人口比例低、2040年：幼年人口比例低。"},{"raw":"13、依據人口年齡組成，通常可分為幼年、壯年及老年三個階段。圖(五)顯示臺灣在不同時期，這三個年齡階段人口占總人口的數量及比例變化。通常判斷人口組成時，將圖(五)中的哪一個年齡結構的人口稱為「人力資源」？　\n(A)甲　  (B)乙    (C)丙　  (D)以上皆是。"},{"raw":"14、根據圖(五)資訊判斷民國110年之後的人口變動比例，目前政府應推動下列何項政策，以因應未來的人口結構變化？\n(A)獎勵民眾晚婚    (B)增設幼教機構    (C)鼓勵民眾出國就業    (D)增加老年人社交場所。"},{"raw":"【歷史】\n15、有臺灣「現代文學之父」之稱的賴和，在其著作《一桿稱仔》文中，如此描述某一角色在臺灣的權威管理：「……什麼通行取締、道路規則、疾病預防、行旅法規、度量衡規紀，舉凡日常生活的一舉一動，皆在法的干涉和取締範圍中，『大人』是市井小民對他們稱呼。」此一角色指的是下列何人？\n(A)總督　　(B)警察　　(C)甲長　　(D)保正"},{"raw":"16、日本海軍大將樺山資紀，因曾經參加過日軍出兵牡丹社的戰役，並對臺灣做過許多調查與研究，故被指派為臺灣的第一任總督，任期至1896年。下列何者不是他會經歷到的事件？　\n(A)臺灣最高統治機構的建立　　    (B)鎮壓臺灣各地的武裝抗日　\n(C)透過六三法確立總督的立法權　　(D)受民族自決的影響提出「日臺合一」"},{"raw":"17、高麗菜是一位生活在日治時期的漢人，當時臺灣總督府正在積極推動某個運動，期望將臺灣人改造為效忠日本天皇的子民，在此狀況下他的生活可能會遭遇下列哪一種狀況？　\n(A)當時候總督府在臺灣發展的口號是「農業臺灣，工業日本」 \n(B)高麗菜翻開報紙，看到霧社地區的賽德克族人正在反抗日本人的統治　\n(C)在文官總督的提倡下，高麗菜改名為高橋菜菜子　\n(D)為了配合此運動，高麗菜的哥哥被徵召為軍伕，準備赴南洋奉獻一己之力\n項目\n年度\t農業\t礦業\t漁林業\t工業\n1915～1919\t55.0\t2.8\t3.4\t38.8\n1920～1924\t50.3\t2.9\t5.6\t41.2\n1925～1929\t52.5\t3.0\t5.7\t38.8\n1930～1934\t48.7\t3.0\t5.0\t43.3\n1935～1939\t48.0\t4.4\t4.6\t43.0\n1940～1942\t41.5\t4.5\t6.6\t47.4\n（單位：％）"},{"raw":"18、附表為臺灣日治時期各行業生產值比率表，其中農業與工業數值變化的原因為下列何者？\n(A)總督府在統治後期大力推行「農業臺灣」，故農業數值提升 \n(B)為配合日本的「南進政策」，總督府積極推動臺灣工業化\n(C)受第一次世界大戰的影響，總督府將重工業全面移轉來臺\n(D)臺灣地力枯竭，總督府放棄臺灣的農業發展"},{"raw":"19、在本土語課程中，老師教導大家日治時期兩句俗諺：「第一憨，種甘蔗乎會社磅」以及「三個保正八十斤」。下課後四位同學聚在一起討論這兩句俗諺出現的時代背景，請問哪位同學所說是正確的？\n(A)明瑾：總督府利用保正進行土地調查，使蔗農喪失原有的土地所有權 \n(B)思齊：總督府將甘蔗納入專賣制度的範圍，嚴格限制民間私自買賣與定價\n(C)偉誠：製糖會社獨占甘蔗收購權，並單方面決定收購價格，使蔗農慘遭壓榨\n(D)宏銘：日本本土糧食不足，總督府下令全面廢除甘蔗園改種蓬萊米"},{"raw":"20、高雄舊稱叫「打狗」，自清代開港通商後逐漸成為南部重要的商業城市；日治時期擴建高雄港，後因配合政策需要，開始轉型成為重要的工業港口。請問高雄港的轉型與下列何者有關？　\n(A)日本為掠奪東南亞地區的資源　        (B)擴大內地延長主義的政策　\n(C)配合「農業臺灣，工業南洋」的政策　  (D)希望帶動臺灣臺灣南部農業的發展\n21、芳芳想要以日治時期的政治背景撰寫一部劇本，她設計以下三個場景：\n但她忘記標示順序，請協助她排出劇本正確的發展順序：\n(A)甲丙乙　　(B)丙乙甲　　(C)甲乙丙　　(D)丙甲乙"},{"raw":"22、臺灣日治時期有一段文字形容：「開始通水時，從烏山頭水庫發出轟隆聲，傾洩出豐沛的水，潤澤大地。看著像溶化大地般流出的水，當地的農民發出歡聲：『我們家的田以後可以是水田了！』，此工程也讓臺灣農作產量大幅提升。」請問這段文字是在描述什麼情形？　\n(A)日月潭水力發電所開始運作　　(B)磯永吉培育出蓬萊米打開日本市場　\n(C)總督府引進現代化製糖工廠　　(D)八田與一設計的嘉南大圳完工"},{"raw":"23、有一份歷史筆記標記了以下的重點：「設置隘勇線防堵原住民、收繳槍械、土地資源遭到掠奪、南投縣仁愛鄉、賽德克族」，根據內容判斷，此份筆記的標題可能為下列何者？\n(A)理蕃政策的影響　　  (B)西來庵事件的緣起　　 \n(C)牡丹社事件的背景　　(D)皇民化運動的推動"},{"raw":"24、日治時期，臺灣之所以能夠成為當時世界各國經營殖民地的模範，主要是因為殖民者在臺灣的舊有基礎建設上，下了不少功夫。下列關於這時臺灣的建設，何者錯誤？　\n(A)將基隆港和高雄港建設為現代化港口　　 (B)統一由中央銀行發行貨幣　\n(C)郵政、電報等設施都規畫得更為完善　　 (D)進行了全面性的人口普查"},{"raw":"25、日治初期，臺灣各地抗日行動頻繁，直到某事件發生後，臺灣漢人武裝抗日行動大致停止，知識分子改採非武裝的政治社會運動來爭取自身的權益。請問上述的「某事件」為下列何者？　\n(A)牡丹社事件　　(B)霧社事件　　(C)中日戰爭　　(D)西來庵事件"},{"raw":"26、小芳在閱讀某個歷史小說時看到以下內容：「今天，政府積極宣傳本島西部鐵路終於通車，以後要拜訪高雄的朋友不用再跋山涉水或走海路，原來臺北與高雄的距離可以變得這麼近。」小芳想要知道這段敘述的時代背景是否符合史實，可以從哪個年代的資料開始著手查證？\n(A)1620年代　　 (B)1880年代　　 (C)1900年代　　 (D)1950年代"},{"raw":"27、根據上文，請問下列何者正確？\n(A)日本強行索求割讓臺灣，是因清帝國於甲午戰爭中戰敗\n(B)臺灣子民的自主，是受到民族自決思潮的影響\n(C)為追求臺灣永久獨立，具體措施為成立臺灣民主國\n(D)認為只要透過外交談判即可解決問題，因此不打算動用任何武力"},{"raw":"【公民】\n28、下圖為三位同學針對某一主題發表的看法，請由圖中對話推論他們所探究的主題最可能為下列何者？\n(A)國家法律應該如何制定   (B)不同規範約束力的差異   (C)文化如何影響社會規範   (D)為什麼會產生社會規範。"},{"raw":"29、國人向來認為「4」是不吉利的數字，崑哥發現校外教學時，學校車隊沒有4車、14車，改用A車、C車代替。請問這種安排是受到下列哪種社會規範的影響？\n(A)風俗習慣   (B)宗教信仰   (C)倫理道德   (D)法律規定。"},{"raw":"30、現代社會中，人與環境的關係愈來愈受重視。人們普遍認為每個物種都有生存的權利，故應顧及自然環境生態保育，追求永續發展。請問：上述觀念屬於何種倫理規範？\n(A)生活倫理   (B)資訊倫理   (C)環境倫理   (D)科技倫理。"},{"raw":"31、當不同類型的規範對同一件事情的要求不同時，就會產生衝突。下列哪一個例子可能存在法律與倫理道德之間的衝突？\n(A)為了替受害的親人報仇而打傷仇人           (B)初九拜天公，深夜在住宅區燃放大量鞭炮 \n(C)經濟困難但為了面子仍要包厚重的結婚禮金   (D)穆斯林信徒因為信仰而不吃豬肉。"},{"raw":"32、公民老師請同學描述對「倫理道德」的認知，何人的理解最正確？\n(A)是最早形成的規範，通常跟特定的日子或人生階段有關 \n(B)是我們心中的「指南針」，判斷行為的對與錯、善與惡 \n(C)是社會規範的「底線」，規定每個人絕對不能做什麼 \n(D)通常對信徒有極高的約束力，影響生活細節。"},{"raw":"33、公民老師正在課堂上講解文化的「制約性」，下列何者最可能是老師講解的內容？\n(A)文化中的習俗和規範對生活形成指導作用，具一定約束力 \n(B)世界各地的人都有過節的習慣，但慶祝方式因文化而不同 \n(C)文化是一個世代傳承的過程，也會隨著時間改變或創新 \n(D)文化雖然多樣，但有些特徵適用於不同社會中的所有成員。\n三峽大熊櫻花林被譽為新北最美櫻花林，是年假熱門的走春景點，許多民眾趁著(甲)過年走春，前往賞景朝聖，但園區卻被爆出占地爭議。(乙)法院判決指出，他們要將4764坪園區土地返還台灣農林公司，並賠償5萬4000多元，該案目前上訴中。\n註：走春是指春節期間外出拜年、走訪親戚或到廟宇祈福，取台語「剩」的諧音，象徵年年有餘。現代走春包含賞櫻、泡溫泉、親近自然等行程，重點在於出門迎新春、求好運。"},{"raw":"34、上文中(甲)、(乙)分別代表兩種不同的社會規範，下列有關前述兩項社會規範的比較，何項錯誤？\n(A)(甲)是經過長期積累所形成，(乙)由立法機關須依一定程序制定 \n(B)(甲)是以公權力為後盾，(乙)具有強制力 \n(C)(甲)容易隨時代而變動，(乙)會因社會變遷而修改 \n(D)民眾未遵守(甲)可能受到輿論批評，未遵守(乙)受到國家的處罰。\n◎閱讀以下短文後，回答35-37題：\n從韓流看文化\n你自己或身邊的朋友中，或許有不少人每天都在追韓劇、學韓團歌曲、舞蹈，甚至為了偶像開始學韓語，體驗著「韓流」的魔力！\n由於韓國政府與企業投入大量資源，讓韓國演藝事業掀起文化浪潮（K-Wave），例如K-Pop佔領了YouTube與 Billboard，韓式炸雞、韓式美妝成為全球流行。\n當「韓流」變得太強大時，可能會產生以下兩種影響：\n文化同質化：全世界的青少年可能都穿同樣風格的衣服、聽同樣旋律的音樂，導致各國原本獨特的傳統文化（如台灣的歌仔戲、傳統手工藝）漸漸被年輕人遺忘。這就像是全世界的餐廳都變成連鎖速食店，失去了在地特色。\n文化創新與融合：韓流帶來正面競爭。例如，台灣的音樂人吸收韓國的製作技術，結合台灣本土的故事，創作出更有競爭力的作品，這就是文化融合的力量。\n因此，在享受熱門韓團音樂的同時，別忘了留一點空間給我們自己的在地文化。"},{"raw":"35、根據這篇文章的內容，所謂「韓流」最適合用來介紹以下何種文化概念？\n(A)次文化   (B)主流文化   (C)強勢文化   (D)弱勢文化。"},{"raw":"36、當全球青少年都穿著相似款式的韓系服飾，甚至飲食習慣也趨於一致時，這最可能是出現何種現象？\n(A)文化衝突   (B)文化融合   (C)文化單一化   (D)文化多元化。"},{"raw":"37、根據所學判斷，為什麼韓國政府要投入大量資源支援 K-Wave（韓流）的輸出？\n(A)為了強制其他國家民眾學習韓語     (B)因為國內演藝人員太多，必須外派 \n(C)為了消滅所有其他國家的傳統戲曲   (D)為了提升國家的文化影響力與軟實力。\n◎閱讀以下短文後，回答38-40題：\n刷短影音也能學社會學？從抖音挑戰賽看次文化\n你是否曾和朋友大跳抖音（TikTok）熱門挑戰賽，或使用只有圈內人才懂的「迷因梗圖」？若你有這樣的經驗，你其實正參與在「次文化」中！\n次文化就像是班上某群同學的「私房語言」，它是由一群志同道合的人，為了建立歸屬感而發展出的獨特生活方式。起初，短影音只是少數年輕人的專利，這種充滿創意、節奏飛快的表達方式，與講究嚴謹、傳統的主流文化（如電視新聞、教科書）大不相同。\n有趣的是，這兩者會互相影響。當某個「次文化」的舞步或神曲在網路上徹底爆紅，甚至連大明星、廣告公司都開始模仿時，它就漸漸被「主流文化」吸收，變成全大眾都知道的流行文化。\n總而言之，次文化讓你與眾不同，而主流文化則是社會的共同語言。理解次文化，能讓你學會尊重多元，看見世界不同的精彩！"},{"raw":"38、以下哪一個行為，最符合文章中提到的「次文化」？\n(A)在特定論壇流傳的動漫角色扮演及服裝   (B)閱讀學習教育部審定的社會科教科書 \n(C)按照學校規定穿著整齊的制服上學       (D)在捷運上將座位優先禮讓給有需求的人。"},{"raw":"39、當一個次文化的舞步在網路上徹底爆紅，甚至連大明星都開始模仿時，這代表發生了什麼事？\n(A)次文化徹底打敗了主流文化，取而代之         (B)次文化漸漸被主流文化吸收，變成大眾流行文化 \n(C)次文化變得更封閉，只有網路使用者才能看見   (D)大明星破壞了次文化的規則，讓它失去價值。"},{"raw":"40、根據文章的總結，理解次文化能帶給我們什麼好處？\n(A)讓我們考試時的社會科成績變好   (B)能夠成為網路上受歡迎的百萬網紅 \n(C)能幫助我們脫離主流文化的控制   (D)學會尊重多元文化，世界更加精彩。"}];
+    const defaultLang = "zh-TW";
+    const pauseSeconds = 1.5;
+    const synth = window.speechSynthesis;
+    let voices = [];
+    let currentPlayIndex = -1;
+    let isPlayingAll = false;
+    let nextTimer = null;
+    let currentUtterance = null;
+
+    function populateVoices() {
+        voices = synth.getVoices();
+        const select = document.getElementById('voiceSelect');
+        select.innerHTML = '';
+        if (!voices.length) {
+            const opt = document.createElement('option');
+            opt.textContent = '預設系統語音';
+            select.appendChild(opt);
+            return;
+        }
+        const priority = ['zh-TW', 'zh-HK', 'zh-CN', 'en-US', 'en-GB', 'ja-JP'];
+        voices.sort((a, b) => {
+            const ai = priority.indexOf(a.lang), bi = priority.indexOf(b.lang);
+            if (ai !== -1 && bi !== -1) return ai - bi;
+            if (ai !== -1) return -1;
+            if (bi !== -1) return 1;
+            return a.lang.localeCompare(b.lang);
+        });
+        voices.forEach((v, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = v.name + ' (' + v.lang + ')';
+            select.appendChild(opt);
+        });
+        const target = defaultLang.toLowerCase();
+        let matchIdx = voices.findIndex(v => v.lang.toLowerCase().replace('_', '-') === target);
+        if (matchIdx === -1) {
+            matchIdx = voices.findIndex(v => v.lang.toLowerCase().startsWith(target.split('-')[0]));
+        }
+        if (matchIdx !== -1) select.value = matchIdx;
+    }
+
+    populateVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function formatTextForSpeech(text, langCode) {
+        const isEnglish = langCode.toLowerCase().startsWith('en');
+        const isJapanese = langCode.toLowerCase().startsWith('ja');
+        let p = text;
+
+        if (isEnglish) p = p.replace(/[_＿]{2,}/g, ' , blank , ');
+        else if (isJapanese) p = p.replace(/[_＿]{2,}/g, '、かっこの中、');
+        else p = p.replace(/[_＿]{2,}/g, '，空格，');
+
+        if (isEnglish) p = p.replace(/[\(（]\s+[\)）]/g, ' , blank , ');
+        else if (isJapanese) p = p.replace(/[\(（]\s+[\)）]/g, '、かっこ、');
+        else p = p.replace(/[\(（]\s+[\)）]/g, '，括號空格，');
+
+        if (!isEnglish && !isJapanese) {
+            p = p.replace(/([a-zA-Z0-9\)）])²/g, '$1的平方')
+                 .replace(/([a-zA-Z0-9\)）])³/g, '$1的三次方')
+                 .replace(/\^2\b/g, '的平方')
+                 .replace(/\^3\b/g, '的三次方')
+                 .replace(/√(\d+|[a-zA-Z])/g, '根號$1')
+                 .replace(/√/g, '根號')
+                 .replace(/≥|>=/g, ' 大於等於 ')
+                 .replace(/≤|<=/g, ' 小於等於 ')
+                 .replace(/≠|!=/g, ' 不等於 ')
+                 .replace(/≈/g, ' 約等於 ')
+                 .replace(/%/g, ' 百分之')
+                 .replace(/\+/g, ' 加 ')
+                 .replace(/(?<=[\d\s\)）²³a-zA-Z])\s*-\s*(?=[\d\s\(（a-zA-Z])/g, ' 減 ')
+                 .replace(/×|\*/g, ' 乘以 ')
+                 .replace(/÷/g, ' 除以 ')
+                 .replace(/=/g, ' 等於 ')
+                 .replace(/>/g, ' 大於 ')
+                 .replace(/</g, ' 小於 ');
+        } else if (isEnglish) {
+            p = p.replace(/\+/g, ' plus ').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/=/g, ' equals ');
+        }
+
+        p = p.replace(/(^|\n)\s*[\(（]([A-Za-z0-9])[\)）]\s*/g, (m, pre, opt) => {
+            if (isEnglish) return pre + 'Option ' + opt + '. ';
+            if (isJapanese) return pre + '選択肢 ' + opt + '、';
+            return pre + '選項 ' + opt + '，';
+        });
+
+        if (!isEnglish && !isJapanese) {
+            p = p.replace(/「([^」]+)」/g, '，「$1」，');
+        }
+
+        return p.replace(/\n+/g, '。 ').replace(/[，、]{2,}/g, '，').replace(/。+/g, '。').replace(/\s{2,}/g, ' ').trim();
+    }
+
+    function renderQuiz() {
+        const list = document.getElementById('quizList');
+        quizData.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.className = 'question-item';
+            card.id = 'q-' + idx;
+
+            const header = document.createElement('div');
+            header.className = 'question-header';
+
+            const badge = document.createElement('span');
+            badge.className = 'question-badge';
+            badge.textContent = '第 ' + (idx + 1) + ' 題';
+
+            const btn = document.createElement('button');
+            btn.className = 'sm-btn';
+            btn.textContent = '🔊 朗讀此題';
+            btn.onclick = () => { isPlayingAll = false; speakAt(idx); };
+
+            header.appendChild(badge);
+            header.appendChild(btn);
+
+            const body = document.createElement('div');
+            body.className = 'question-text';
+            body.textContent = item.raw;
+
+            card.appendChild(header);
+            card.appendChild(body);
+            list.appendChild(card);
+        });
+    }
+
+    function setStatus(msg, active) {
+        const el = document.getElementById('statusText');
+        el.textContent = msg;
+        el.className = active ? 'status-badge active' : 'status-badge';
+    }
+
+    function highlight(idx) {
+        document.querySelectorAll('.question-item').forEach(el => el.classList.remove('speaking'));
+        if (idx >= 0) {
+            const el = document.getElementById('q-' + idx);
+            if (el) {
+                el.classList.add('speaking');
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    }
+
+    function speakAt(idx) {
+        if (idx < 0 || idx >= quizData.length) { stopSpeak(); return; }
+        clearTimeout(nextTimer);
+        synth.cancel();
+        currentPlayIndex = idx;
+
+        const vIdx = document.getElementById('voiceSelect').value;
+        const lang = (vIdx !== '' && voices[vIdx]) ? voices[vIdx].lang : defaultLang;
+        const text = formatTextForSpeech(quizData[idx].raw, lang);
+
+        const utt = new SpeechSynthesisUtterance(text);
+        currentUtterance = utt;
+        if (vIdx !== '' && voices[vIdx]) {
+            utt.voice = voices[vIdx];
+            utt.lang = voices[vIdx].lang;
+        } else {
+            utt.lang = lang;
+        }
+        utt.rate = parseFloat(document.getElementById('rateRange').value) || 1.0;
+
+        utt.onstart = () => {
+            highlight(idx);
+            setStatus('正在朗讀第 ' + (idx + 1) + ' / ' + quizData.length + ' 題', true);
+        };
+        utt.onend = () => {
+            if (isPlayingAll && idx + 1 < quizData.length) {
+                setStatus('停頓中，即將朗讀第 ' + (idx + 2) + ' 題...', true);
+                nextTimer = setTimeout(() => { if (isPlayingAll) speakAt(idx + 1); }, pauseSeconds * 1000);
+            } else {
+                isPlayingAll = false;
+                currentPlayIndex = -1;
+                highlight(-1);
+                setStatus('朗讀完畢', false);
+            }
+        };
+        utt.onerror = (e) => {
+            if (e.error === 'interrupted' || e.error === 'canceled') return;
+            isPlayingAll = false;
+            highlight(-1);
+            setStatus('播放發生錯誤', false);
+        };
+        synth.speak(utt);
+    }
+
+    function playAll() {
+        isPlayingAll = true;
+        speakAt(0);
+    }
+
+    function pauseOrResume() {
+        if (synth.paused) {
+            synth.resume();
+            setStatus('繼續朗讀第 ' + (currentPlayIndex + 1) + ' / ' + quizData.length + ' 題', true);
+        } else if (synth.speaking) {
+            synth.pause();
+            setStatus('已暫停', true);
+        }
+    }
+
+    function stopSpeak() {
+        isPlayingAll = false;
+        currentPlayIndex = -1;
+        clearTimeout(nextTimer);
+        synth.cancel();
+        highlight(-1);
+        setStatus('準備就緒', false);
+    }
+
+    renderQuiz();
+</script>
+</body>
+</html>
